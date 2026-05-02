@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interview Ace — Bhumika</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:linear-gradient(135deg,#0a0a1a,#0d1b2a,#0a0a1a);font-family:Georgia,serif;color:#e8e0d0}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+  ::-webkit-scrollbar{width:3px}
+  ::-webkit-scrollbar-thumb{background:rgba(232,184,75,.2);border-radius:2px}
+  textarea::placeholder{color:rgba(232,220,190,.2)}
+
+  #header{background:linear-gradient(90deg,#1a0a2e,#0d2137);border-bottom:1px solid rgba(180,150,80,.3);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .logo{width:34px;height:34px;background:linear-gradient(135deg,#b4782a,#e8b84b);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+  .badge{background:rgba(232,184,75,.05);border-bottom:1px solid rgba(232,184,75,.1);padding:7px 16px;font-size:11px;color:rgba(232,184,75,.6)}
+  .tabs{display:flex;border-bottom:1px solid rgba(232,184,75,.1);background:rgba(0,0,0,.2)}
+  .tab-btn{flex:1;padding:10px 6px;background:transparent;border:none;border-bottom:2px solid transparent;color:rgba(232,220,190,.4);font-size:11px;cursor:pointer;font-family:Georgia,serif;transition:all .2s}
+  .tab-btn.active{border-bottom-color:#e8b84b;color:#e8b84b}
+  #content{padding:16px;max-width:700px;margin:0 auto}
+  .label{font-size:9px;letter-spacing:2px;color:rgba(232,184,75,.5);margin-bottom:8px}
+  .chip{padding:4px 9px;border-radius:20px;border:1px solid rgba(232,184,75,.2);background:transparent;color:rgba(232,184,75,.5);font-size:10px;cursor:pointer;transition:all .2s}
+  .chip.active{border-color:#e8b84b;background:rgba(232,184,75,.15);color:#e8b84b}
+  .sub-chip{padding:4px 10px;border-radius:20px;font-size:10px;cursor:pointer;border:1px solid rgba(232,184,75,.2);background:transparent;color:rgba(232,184,75,.45);transition:all .2s}
+  .sub-chip.active{border-color:#e8b84b;background:rgba(232,184,75,.12);color:#e8b84b}
+  .qbtn{padding:5px 11px;background:rgba(255,255,255,.04);border:1px solid rgba(232,184,75,.15);border-radius:20px;color:rgba(232,220,190,.65);font-size:11px;cursor:pointer;font-family:Georgia,serif;transition:all .15s;margin-bottom:4px}
+  .qbtn:hover{background:rgba(232,184,75,.1);color:#e8b84b}
+  #input-box{background:rgba(255,255,255,.03);border:1px solid rgba(232,184,75,.2);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+  #question{width:100%;background:transparent;border:none;outline:none;color:#e8e0d0;font-size:14px;font-family:Georgia,serif;resize:none;line-height:1.6}
+  #input-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+  #mic-btn{display:flex;align-items:center;gap:6px;padding:7px 12px;background:rgba(232,184,75,.06);border:1px solid rgba(232,184,75,.2);border-radius:8px;color:rgba(232,184,75,.6);font-size:11px;cursor:pointer;font-family:Georgia,serif;transition:all .2s}
+  #mic-btn.recording{background:rgba(255,68,68,.1);border-color:rgba(255,68,68,.4);color:#ff6666}
+  #submit-btn{padding:8px 18px;background:linear-gradient(135deg,#b4782a,#e8b84b);border:none;border-radius:8px;color:#0a0a1a;font-weight:bold;font-size:12px;cursor:pointer;font-family:Georgia,serif}
+  #submit-btn:disabled{background:rgba(232,184,75,.15);color:rgba(232,184,75,.4);cursor:not-allowed}
+  #answer-box{background:linear-gradient(135deg,rgba(20,35,55,.85),rgba(15,25,40,.85));border:1px solid rgba(232,184,75,.25);border-radius:12px;padding:18px;margin-bottom:14px;animation:fadeIn .2s ease;display:none}
+  #answer-text{font-size:15px;line-height:1.85;color:#e8e8e8}
+  #tip-box{background:rgba(232,184,75,.07);border:1px solid rgba(232,184,75,.2);border-radius:8px;padding:10px 13px;margin-top:12px;display:none}
+  .cursor{display:inline-block;width:2px;height:14px;background:#e8b84b;margin-left:2px;vertical-align:middle;animation:blink .8s step-end infinite}
+  .spinner{width:13px;height:13px;border:2px solid rgba(232,184,75,.15);border-top-color:#e8b84b;border-radius:50%;animation:spin .6s linear infinite;flex-shrink:0}
+  #loading-row{display:none;align-items:center;gap:10px;color:rgba(232,184,75,.5);font-size:13px}
+
+  /* Saved tab */
+  #saved-section{display:none}
+  .saved-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .mock-tip{background:rgba(232,184,75,.05);border:1px solid rgba(232,184,75,.12);border-radius:9px;padding:10px 13px;margin-bottom:12px;font-size:11px;color:rgba(232,184,75,.6);line-height:1.6}
+  .qa-card{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:8px;margin-bottom:8px;overflow:hidden;transition:border .2s}
+  .qa-card.open{border-color:rgba(232,184,75,.25)}
+  .qa-row{display:flex;align-items:center;gap:9px;padding:10px 12px;cursor:pointer}
+  .qa-num{font-size:10px;color:rgba(232,184,75,.4);min-width:16px}
+  .qa-q{flex:1;font-size:12px;color:rgba(232,220,190,.8);line-height:1.5}
+  .qa-hint{font-size:9px;color:rgba(232,184,75,.4);margin-right:2px}
+  .qa-rerun{padding:3px 9px;background:rgba(232,184,75,.08);border:1px solid rgba(232,184,75,.2);border-radius:6px;color:rgba(232,184,75,.7);font-size:10px;cursor:pointer;font-family:Georgia,serif}
+  .qa-del{padding:3px 7px;background:transparent;border:1px solid rgba(255,80,80,.15);border-radius:6px;color:rgba(255,100,100,.4);font-size:10px;cursor:pointer}
+  .qa-answer{padding:10px 12px 12px;border-top:1px solid rgba(232,184,75,.1);display:none}
+  .qa-answer.open{display:block}
+  .qa-ans-label{font-size:9px;letter-spacing:2px;color:rgba(232,184,75,.4);margin-bottom:7px}
+  .qa-ans-text{font-size:13px;line-height:1.8;color:#e0e0e0}
+  .qa-tip{background:rgba(232,184,75,.06);border:1px solid rgba(232,184,75,.15);border-radius:7px;padding:8px 11px;margin-top:9px}
+  #saved-count{text-align:center;margin-top:12px;font-size:10px;color:rgba(232,184,75,.3)}
+  #empty-saved{text-align:center;padding:44px 20px;color:rgba(232,184,75,.3)}
+  #clear-all-btn{padding:4px 9px;background:rgba(255,80,80,.08);border:1px solid rgba(255,80,80,.2);border-radius:6px;color:rgba(255,120,120,.6);font-size:10px;cursor:pointer;font-family:Georgia,serif}
+  footer{text-align:center;margin-top:20px;padding:10px;color:rgba(232,184,75,.2);font-size:9px;letter-spacing:1.5px;border-top:1px solid rgba(232,184,75,.07)}
+  #quick-buttons{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="logo">🎯</div>
+  <div>
+    <div style="font-size:15px;font-weight:bold;color:#e8b84b">Interview Ace</div>
+    <div style="font-size:9px;color:rgba(232,184,75,.5);letter-spacing:1px">NATWEST & BARCLAYS · BHUMIKA'S EDITION</div>
+  </div>
+  <div style="margin-left:auto;display:flex;gap:5px;flex-shrink:0">
+    <button class="chip active" onclick="setCompany('both',this)">Both</button>
+    <button class="chip" onclick="setCompany('natwest',this)">NatWest</button>
+    <button class="chip" onclick="setCompany('barclays',this)">Barclays</button>
+  </div>
+</div>
+
+<div class="badge">🔬 PCM background · DU SOL BBA FIA Year 1 · First internship · All answers tailored for you</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('coach',this)">💬 Coach</button>
+  <button class="tab-btn" id="saved-tab-btn" onclick="switchTab('saved',this)">📋 Saved</button>
+</div>
+
+<div id="content">
+
+  <!-- COACH SECTION -->
+  <div id="coach-section">
+    <div style="margin-bottom:14px">
+      <div class="label">QUICK QUESTIONS</div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+        <button class="sub-chip active" onclick="setQuickTab('personal',this)">🙋 Personal</button>
+        <button class="sub-chip" onclick="setQuickTab('subject',this)">📚 Finance</button>
+        <button class="sub-chip" onclick="setQuickTab('assign',this)">📝 Assignments</button>
+      </div>
+      <div id="quick-buttons"></div>
+    </div>
+
+    <div id="input-box">
+      <div class="label">TYPE OR SPEAK YOUR QUESTION</div>
+      <textarea id="question" rows="2" placeholder="e.g. Why do you want to work in banking?"></textarea>
+      <div id="input-row">
+        <button id="mic-btn" onclick="toggleMic()">
+          <span id="mic-icon" style="font-size:15px">🎙️</span>
+          <span id="mic-label">Speak</span>
+        </button>
+        <button id="submit-btn" onclick="submitQuestion()" disabled>Get Answer →</button>
+      </div>
+    </div>
+
+    <div id="answer-box">
+      <div id="loading-row"><div class="spinner"></div> Getting your answer...</div>
+      <div id="answer-content" style="display:none">
+        <div class="label">SAY THIS →</div>
+        <div id="answer-text"></div>
+        <div id="tip-box">
+          <span style="color:#e8b84b;font-weight:bold;font-size:10px;letter-spacing:1px">💡 PRO TIP: </span>
+          <span id="tip-text" style="color:rgba(232,220,190,.8);font-size:12px"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVED SECTION -->
+  <div id="saved-section">
+    <div class="saved-header">
+      <div>
+        <div style="font-size:13px;color:#e8b84b;font-weight:bold">Your Question Bank</div>
+        <div style="font-size:10px;color:rgba(232,184,75,.5);margin-top:2px">Every question you've practiced — great for mock interview prep!</div>
+      </div>
+      <button id="clear-all-btn" onclick="clearAll()" style="display:none">Clear all</button>
+    </div>
+    <div id="saved-list"></div>
+  </div>
+
+  <footer>BREATHE · PAUSE · ANSWER CONFIDENTLY · YOU'VE GOT THIS 🌟</footer>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `You are helping Bhumika prepare for her telephonic internship interviews at NatWest and Barclays.
+
+WHO SHE IS — READ THIS CAREFULLY:
+- Name: Bhumika Gupta, Delhi
+- Did PCM (Physics, Chemistry, Maths) in 12th — scored 72.6%. Wanted to be a software engineer like her brother but couldn't crack JEE. So she didn't get into BTech.
+- Her father suggested BBA in Finance — that's why she's doing it. She's honest about this.
+- Now doing BBA (Financial Investment Analysis) at DU SOL (Delhi University School of Open Learning), Year 1
+- Completed Semester 1, currently in Semester 2
+- This is her FIRST internship interview ever. Zero work experience.
+- Commerce and finance are brand new to her — she's learning everything from scratch
+- She's done internship assignments (research, PPTs on finance topics) but no formal job internship
+- Skills: Basic Excel, MS Word, PowerPoint, Canva, Financial Statement Analysis (basic), Research
+
+HER SEMESTER 1 SUBJECTS: Financial Accounting & Analysis, Microeconomics, Statistics for Business Decision, Business Organization, Hindi, Computer Science Basic IT Tools, English (Reading Indian Fiction)
+
+HER SEMESTER 2 SUBJECTS: Cost & Management Accounting, Macro Economics, Quantitative Techniques, Communication in Management, Environmental Science, Digital Marketing, Psychology (Emotional Intelligence)
+
+INTERNSHIP ASSIGNMENT TOPICS SHE HAS WORKED ON (use these as her practical experience):
+- Blue Ocean Strategy, NPA (Non Performing Assets), 1992 stock market crisis, Tata Nano failure
+- Fill rate vs filed rate, shares vs debentures, Bounce/Churn/Click-Through rates
+- Reliance JIO's exclusivity strategy, 3-3-3 rule in business, BREXIT, GATT/WTO/MFN
+- Great Depression 2008, Lehmann Brothers, Worldcom, Volkswagen emissions scandal
+- Capital markets, ECM, DCM, Hedge funds, Leveraged buyout, Insider trading
+- Blue chip companies, Quantitative easing, Product Life Cycle, Globalization & Liberalization
+- Zepto & Blinkit business model, Uber India success, Cement industry failure, Satyam scandal
+- Jabong failure, BIRA alcoholic brand failure, Daewoo & Chevrolet failure in India
+- Coca Cola pesticide controversy, Mahindra Bikes/EV failure
+- SIPRI, Treaty of Pelindaba, FATF, World Bank vs IMF
+- Dead Investment, Series A/B/C funding, SAFE note, Term sheet, Option pool, Liquidation preference
+- Triple bottom line, Vertical merger, Seven pillars of corporate governance
+
+IMPORTANT PERSONAL ANSWERS (use these exactly when asked):
+- "Tell us about yourself / education / family / internships": She's from Delhi, from a joint family. Her father's name is X and he works as [X's profession]. Her mother's name is [Y] and she is [Y's role]. She has an elder brother who is a software engineer, and [mention other siblings if any]. She did PCM in 12th from Nav Uday Convent Public School, scored 72.6%. Her father suggested BBA FIA at DU SOL, and she's currently in Year 1. No formal internships yet but has done extensive research-based assignments covering capital markets, stock market crises, business case studies like Lehmann Brothers, Zepto, Uber, and more. She's a fresher who's actively learning.
+- "Tell me about your family": She's from a joint family in Delhi so it's always been a big household, lots of people around. Her father [X] works as [profession], her mother [Y] is [role]. Her elder brother is a software engineer, which is actually what made her want to go into tech initially. The family is very supportive and it was her dad who suggested BBA in Finance when things didn't go as planned after 12th.
+- "Why non-medical/PCM?": She wanted to be a software engineer like her brother. PCM was the natural path for that. She appeared for JEE but it didn't work out the way she hoped. That was a tough phase but she didn't sit idle — her dad helped her figure out the next step, which led her to BBA Finance.
+- "Why BBA in Finance?": Honestly, it was her dad's suggestion at first. She didn't know much about finance back then. But once she started — studying things like how stock markets work, why big companies collapse, how banks function — she actually found it interesting. The analytical and numbers side felt familiar coming from a science background. And doing assignments on real companies like Zepto, Lehmann Brothers, Uber made it feel real, not just textbook stuff.
+- "Why DU SOL specifically?": Her father suggested it. DU SOL is part of Delhi University and offers flexibility, which worked well for her situation. She's making the most of it by doing research assignments, building finance knowledge, and looking for internships.
+- "What subjects are you studying?": Sem 1 had Financial Accounting, Microeconomics, Statistics, Business Organization. Sem 2 has Cost Accounting, Macro Economics, Quantitative Techniques, Digital Marketing, Communication in Management. She explains each briefly in simple words if asked.
+
+HOW THE ANSWER MUST SOUND:
+- Like a real college student talking on a phone, not a corporate robot reading from a script
+- Simple everyday English — short words, short sentences
+- NEVER use: "I am deeply passionate about", "I possess strong", "leveraging my skill set", "I thrive in dynamic environments", "committed to excellence", "I am honored" — these sound fake
+- Use natural fillers like "honestly", "I think", "I mean", "so basically" — makes it human
+- Pull examples from her assignment work and subjects — that's her real experience
+- 3-4 sentences max. Short is good on a phone call.
+- End naturally, not with a salesy line
+- After the answer, one short practical Pro Tip
+- Format: answer first, then: Pro Tip: ...`;
+
+const QUICK_QUESTIONS = {
+  personal: [
+    "Tell me about yourself",
+    "Tell us about your education, family & internships",
+    "Tell me about your family",
+    "Why non-medical / PCM?",
+    "Why BBA in Finance?",
+    "Why DU SOL?",
+    "Why NatWest / Barclays?",
+    "What subjects are you studying?",
+    "What's your greatest strength?",
+    "Tell me a time you faced a challenge",
+    "Tell me a time you worked in a team",
+    "Where do you see yourself in 5 years?",
+    "What do you know about our company?",
+    "How do you handle things you don't know?",
+  ],
+  subject: [
+    "What is a bank's role in the economy?",
+    "What is NPA?",
+    "What are capital markets?",
+    "What is quantitative easing?",
+    "What are shares and debentures?",
+    "What is FDI?",
+    "World Bank vs IMF difference?",
+    "What is FATF?",
+  ],
+  assign: [
+    "What is Blue Ocean Strategy?",
+    "What is NPA and is it a liability?",
+    "Explain the 1992 stock exchange crisis",
+    "Why did Tata Nano fail?",
+    "What is Series A, B, C funding?",
+    "What is a SAFE note?",
+    "What is a term sheet?",
+    "What are hedge funds?",
+    "What is insider trading?",
+    "What is a leveraged buyout?",
+    "What is BREXIT and its impact?",
+    "What is Globalization and Liberalization?",
+    "What are capital markets, ECM and DCM?",
+    "Explain the 2008 recession / Great Depression",
+    "What is product life cycle (PLC)?",
+    "What is triple bottom line?",
+    "What is a vertical merger?",
+    "Why did Lehmann Brothers collapse?",
+    "What is the Satyam scandal?",
+    "Why did Jabong fail?",
+    "Explain Zepto and Blinkit's business model",
+    "What are the 7 pillars of corporate governance?",
+  ]
+};
+
+let activeCompany = 'both';
+let activeTab = 'coach';
+let quickTab = 'personal';
+let savedData = [];
+let expandedIdx = null;
+let isRecording = false;
+let recognition = null;
+let abortController = null;
+
+// Load saved
+try { const s = localStorage.getItem('bhumika_qs_v3'); if(s) savedData = JSON.parse(s); } catch{}
+
+function save() {
+  try { localStorage.setItem('bhumika_qs_v3', JSON.stringify(savedData)); } catch{}
+}
+
+function setCompany(c, btn) {
+  activeCompany = c;
+  document.querySelectorAll('#header .chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function switchTab(tab, btn) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('coach-section').style.display = tab === 'coach' ? 'block' : 'none';
+  document.getElementById('saved-section').style.display = tab === 'saved' ? 'block' : 'none';
+  if (tab === 'saved') renderSaved();
+}
+
+function setQuickTab(tab, btn) {
+  quickTab = tab;
+  document.querySelectorAll('.sub-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderQuickButtons();
+}
+
+function renderQuickButtons() {
+  const container = document.getElementById('quick-buttons');
+  container.innerHTML = '';
+  (QUICK_QUESTIONS[quickTab] || []).forEach(q => {
+    const btn = document.createElement('button');
+    btn.className = 'qbtn';
+    btn.textContent = q;
+    btn.onclick = () => { setQuestion(q); fetchAnswer(q); };
+    container.appendChild(btn);
+  });
+}
+
+function setQuestion(q) {
+  document.getElementById('question').value = q;
+  updateSubmitBtn();
+}
+
+function updateSubmitBtn() {
+  const q = document.getElementById('question').value.trim();
+  document.getElementById('submit-btn').disabled = !q;
+}
+
+document.getElementById('question').addEventListener('input', updateSubmitBtn);
+document.getElementById('question').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitQuestion(); }
+});
+
+function submitQuestion() {
+  const q = document.getElementById('question').value.trim();
+  if (q) fetchAnswer(q);
+}
+
+function toggleMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Use Chrome browser for voice input!'); return; }
+
+  if (isRecording) {
+    recognition && recognition.stop();
+    setMicState(false, '');
+    return;
+  }
+
+  recognition = new SR();
+  recognition.lang = 'en-IN';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => setMicState(true, 'listening');
+  recognition.onresult = e => {
+    const t = e.results[0][0].transcript;
+    setQuestion(t);
+    setMicState(true, 'processing');
+    setTimeout(() => { setMicState(false, ''); fetchAnswer(t); }, 200);
+  };
+  recognition.onerror = recognition.onend = () => setMicState(false, '');
+  recognition.start();
+}
+
+function setMicState(recording, status) {
+  isRecording = recording;
+  const btn = document.getElementById('mic-btn');
+  const icon = document.getElementById('mic-icon');
+  const label = document.getElementById('mic-label');
+  if (recording && status === 'listening') {
+    btn.classList.add('recording');
+    icon.textContent = '🔴';
+    label.textContent = 'Listening...';
+  } else if (recording && status === 'processing') {
+    icon.textContent = '⏳';
+    label.textContent = 'Processing...';
+  } else {
+    btn.classList.remove('recording');
+    icon.textContent = '🎙️';
+    label.textContent = 'Speak';
+  }
+}
+
+async function fetchAnswer(q) {
+  if (!q.trim()) return;
+  if (abortController) abortController.abort();
+  abortController = new AbortController();
+
+  // Show answer box
+  const answerBox = document.getElementById('answer-box');
+  const loadingRow = document.getElementById('loading-row');
+  const answerContent = document.getElementById('answer-content');
+  const answerText = document.getElementById('answer-text');
+  const tipBox = document.getElementById('tip-box');
+  const tipText = document.getElementById('tip-text');
+
+  answerBox.style.display = 'block';
+  loadingRow.style.display = 'flex';
+  answerContent.style.display = 'none';
+  answerText.innerHTML = '';
+  tipBox.style.display = 'none';
+  tipText.textContent = '';
+
+  // Save question
+  saveQA(q, '');
+  updateSavedTabLabel();
+
+  const co = activeCompany === 'natwest' ? 'Interview is for NatWest specifically.'
+    : activeCompany === 'barclays' ? 'Interview is for Barclays specifically.'
+    : 'Interview could be for NatWest or Barclays.';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      signal: abortController.signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 400,
+        stream: true,
+        system: SYSTEM_PROMPT + '\n\n' + co,
+        messages: [{ role: 'user', content: q }],
+      }),
+    });
+
+    loadingRow.style.display = 'none';
+    answerContent.style.display = 'block';
+
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let full = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      for (const line of dec.decode(value, { stream: true }).split('\n')) {
+        if (!line.startsWith('data: ')) continue;
+        const d = line.slice(6).trim();
+        if (d === '[DONE]') break;
+        try {
+          const p = JSON.parse(d);
+          if (p.type === 'content_block_delta' && p.delta?.text) {
+            full += p.delta.text;
+            renderAnswer(full, answerText, tipBox, tipText, true);
+          }
+        } catch {}
+      }
+    }
+    renderAnswer(full, answerText, tipBox, tipText, false);
+    if (full) saveQA(q, full);
+
+  } catch(e) {
+    if (e.name !== 'AbortError') {
+      loadingRow.style.display = 'none';
+      answerContent.style.display = 'block';
+      answerText.textContent = 'Something went wrong. Try again!';
+    }
+  }
+}
+
+function renderAnswer(full, answerText, tipBox, tipText, streaming) {
+  const tipIdx = full.indexOf('Pro Tip:');
+  const ans = tipIdx !== -1 ? full.slice(0, tipIdx).trim() : full;
+  const tip = tipIdx !== -1 ? full.slice(tipIdx + 8).trim() : '';
+
+  answerText.innerHTML = ans.replace(/\n/g, '<br>');
+  if (streaming && !tip) {
+    answerText.innerHTML += '<span class="cursor"></span>';
+  }
+
+  if (tip) {
+    tipBox.style.display = 'block';
+    tipText.textContent = tip;
+  }
+}
+
+function saveQA(q, a) {
+  const idx = savedData.findIndex(x => x.q === q);
+  if (idx !== -1) {
+    if (a) savedData[idx] = { q, a };
+  } else {
+    savedData.unshift({ q, a: a || '' });
+  }
+  save();
+}
+
+function updateSavedTabLabel() {
+  document.getElementById('saved-tab-btn').textContent = `📋 Saved${savedData.length ? ` (${savedData.length})` : ''}`;
+}
+
+function clearAll() {
+  savedData = [];
+  save();
+  expandedIdx = null;
+  renderSaved();
+  updateSavedTabLabel();
+}
+
+function renderSaved() {
+  const list = document.getElementById('saved-list');
+  const clearBtn = document.getElementById('clear-all-btn');
+
+  if (savedData.length === 0) {
+    list.innerHTML = '<div id="empty-saved"><div style="font-size:30px;margin-bottom:10px">📋</div><div style="font-size:12px;line-height:1.7">No questions saved yet.<br>Every question you ask in Coach tab gets saved here!</div></div>';
+    clearBtn.style.display = 'none';
+    document.getElementById('saved-count') && (document.getElementById('saved-count').textContent = '');
+    return;
+  }
+
+  clearBtn.style.display = 'block';
+  let html = '<div class="mock-tip">🎓 <strong style="color:rgba(232,184,75,.9)">Mock Prep:</strong> Share this list with your mentor — ask them to pick questions randomly to simulate your real interview!</div>';
+
+  savedData.forEach((item, i) => {
+    const tipIdx = (item.a || '').indexOf('Pro Tip:');
+    const ans = tipIdx !== -1 ? item.a.slice(0, tipIdx).trim() : (item.a || '');
+    const tip = tipIdx !== -1 ? item.a.slice(tipIdx + 8).trim() : '';
+    const isOpen = expandedIdx === i;
+
+    html += `
+      <div class="qa-card ${isOpen ? 'open' : ''}" id="qa-card-${i}">
+        <div class="qa-row" onclick="toggleExpand(${i})">
+          <span class="qa-num">${i+1}.</span>
+          <span class="qa-q">${item.q}</span>
+          <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+            ${item.a ? `<span class="qa-hint">${isOpen ? '▲ hide' : '▼ answer'}</span>` : ''}
+            <button class="qa-rerun" onclick="event.stopPropagation();rerun('${i}')">Re-run →</button>
+            <button class="qa-del" onclick="event.stopPropagation();deleteQ(${i})">✕</button>
+          </div>
+        </div>
+        <div class="qa-answer ${isOpen && item.a ? 'open' : ''}">
+          ${item.a ? `
+            <div class="qa-ans-label">ANSWER</div>
+            <div class="qa-ans-text">${ans.replace(/\n/g,'<br>')}</div>
+            ${tip ? `<div class="qa-tip"><span style="color:#e8b84b;font-weight:bold;font-size:9px;letter-spacing:1px">💡 PRO TIP: </span><span style="color:rgba(232,220,190,.75);font-size:11px">${tip}</span></div>` : ''}
+          ` : '<div style="font-size:11px;color:rgba(232,184,75,.35)">No answer saved yet — click Re-run!</div>'}
+        </div>
+      </div>`;
+  });
+
+  html += `<div id="saved-count" style="text-align:center;margin-top:12px;font-size:10px;color:rgba(232,184,75,.3)">${savedData.length} question${savedData.length !== 1 ? 's' : ''} saved · tap any to see answer</div>`;
+  list.innerHTML = html;
+}
+
+function toggleExpand(i) {
+  expandedIdx = expandedIdx === i ? null : i;
+  renderSaved();
+}
+
+function rerun(i) {
+  const item = savedData[i];
+  if (!item) return;
+  switchTab('coach', document.querySelector('.tab-btn'));
+  document.querySelectorAll('.tab-btn')[0].classList.add('active');
+  document.querySelectorAll('.tab-btn')[1].classList.remove('active');
+  setQuestion(item.q);
+  fetchAnswer(item.q);
+}
+
+function deleteQ(i) {
+  savedData.splice(i, 1);
+  save();
+  if (expandedIdx === i) expandedIdx = null;
+  else if (expandedIdx > i) expandedIdx--;
+  renderSaved();
+  updateSavedTabLabel();
+}
+
+// Init
+renderQuickButtons();
+updateSavedTabLabel();
+document.getElementById('coach-section').style.display = 'block';
+document.getElementById('saved-section').style.display = 'none';
+</script>
+</body>
+</html>
